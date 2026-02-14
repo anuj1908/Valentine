@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For You</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            background-color: #111;
+            transition: background-color 2s ease;
+            /* Use dynamic viewport height for mobile browsers */
+            height: 100dvh;
+            width: 100vw;
+            touch-action: none; /* Prevent scrolling/zooming */
+        }
+
+        .hand-font {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Animations */
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.3); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+        }
+
+        .animate-heartbeat {
+            animation: heartbeat 1.5s infinite;
+        }
+
+        /* Particle Canvas */
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .content-layer {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Button styles */
+        .btn-glow {
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.5);
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-glow:active {
+            transform: scale(0.95);
+        }
+
+        .hidden-slide {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        
+        .visible-slide {
+            display: flex;
+            opacity: 1;
+        }
+
+        .typewriter::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+        
+        /* Mobile specific adjustments */
+        .glass-panel {
+            background: rgba(31, 41, 55, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+        }
+    </style>
+</head>
+<body class="text-white flex flex-col items-center justify-center p-6">
+
+    <!-- Background Canvas for Particles -->
+    <canvas id="canvas-container"></canvas>
+
+    <!-- Slide 1: The Apology (Dark Mode) -->
+    <div id="slide1" class="content-layer visible-slide flex-col items-center text-center w-full max-w-md h-full justify-center">
+        <div class="mb-8 text-gray-400 text-5xl animate-pulse">
+            <i class="fa-solid fa-cloud-rain"></i>
+        </div>
+        <h1 class="text-2xl font-bold mb-6 text-gray-200 tracking-wide">I messed up.</h1>
+        <div class="glass-panel p-6 rounded-2xl w-full shadow-2xl">
+            <p id="typewriter-text" class="text-base leading-relaxed text-gray-300 min-h-[140px] text-left font-light"></p>
+        </div>
+        <button onclick="nextSlide()" id="nextBtn" class="mt-10 px-8 py-4 bg-white text-black rounded-full font-bold text-sm uppercase tracking-widest opacity-0 transition-opacity duration-1000 active:bg-gray-200 shadow-lg">
+            Let me fix this <i class="fa-solid fa-arrow-right ml-2"></i>
+        </button>
+    </div>
+
+    <!-- Slide 2: The Question (Romantic Mode) -->
+    <div id="slide2" class="content-layer hidden-slide flex-col items-center text-center w-full max-w-md h-full justify-center">
+        <!-- Smaller heart icon -->
+        <div class="text-pink-500 text-4xl mb-4 animate-heartbeat drop-shadow-[0_0_15px_rgba(236,72,153,0.8)]">
+            <i class="fa-solid fa-heart"></i>
+        </div>
+        
+        <!-- Forgiveness is now the intro -->
+        <h2 class="text-xl text-pink-200 mb-2 font-light">Can you forgive me, Jaan?</h2>
+        
+        <p class="text-gray-300 mb-6 px-4 text-xs leading-5 opacity-80">
+            I know I wasn't there today. I can't change the past, but I promise to make every day from tomorrow onwards count.
+        </p>
+
+        <!-- THE MAIN EVENT -->
+        <div class="mb-8 relative z-20">
+            <p class="text-pink-200 text-xs uppercase tracking-[0.2em] mb-2 opacity-70">But most importantly...</p>
+            <h1 class="hand-font text-6xl text-white drop-shadow-[0_0_15px_rgba(236,72,153,0.6)] animate-pulse leading-none">
+                Will you be my<br>
+                <span class="text-pink-500 font-bold drop-shadow-[0_0_25px_rgba(236,72,153,1)]">Valentine?</span>
+            </h1>
+        </div>
+
+        <div class="flex flex-col gap-3 w-full relative h-40 justify-end items-center pb-2">
+            <!-- Yes Button -->
+            <button onclick="acceptApology()" class="btn-glow w-full bg-gradient-to-r from-pink-500 to-rose-600 text-white py-4 rounded-xl font-bold text-lg uppercase tracking-wider shadow-lg z-20 transform transition-transform active:scale-95">
+                YES <i class="fa-solid fa-heart ml-2"></i>
+            </button>
+            
+            <!-- No Button -->
+            <button id="noBtn" class="w-full bg-gray-900 text-gray-300 py-3 rounded-xl font-medium text-xs border border-gray-600 transition-all absolute top-0 z-10 shadow-lg">
+                No
+            </button>
+        </div>
+    </div>
+
+    <!-- Slide 3: Celebration -->
+    <div id="slide3" class="content-layer hidden-slide flex-col items-center text-center w-full max-w-md h-full justify-center z-50">
+        <h1 class="hand-font text-5xl text-white mb-6 drop-shadow-lg leading-tight">Happy Valentine's Day,<br>My Jaan!</h1>
+        <p class="text-lg text-pink-100 mb-8 font-light">Thank you for giving me another chance.<br>I love you so much.</p>
+        <div class="glass-panel p-6 rounded-2xl bg-white/10 border-white/20 w-full">
+            <p class="text-base font-medium">I promise I'll make it up to you.<br>You mean everything to me. 🌹</p>
+        </div>
+        <div class="mt-12 text-5xl animate-bounce">
+            ❤️
+        </div>
+    </div>
+
+    <script>
+        // --- Configuration ---
+        const apologyText = "Jaan, I know today was your first Valentine's, and I wasn't there. The drama with the guys... none of that should have mattered more than you. I gave you a gift early, but I know what you really wanted was my time. I'm so sorry I let you down.";
+        
+        // --- Typewriter Effect ---
+        let i = 0;
+        const speed = 35; // Slightly faster for mobile attention spans
+        const textElement = document.getElementById("typewriter-text");
+        const nextBtn = document.getElementById("nextBtn");
+
+        function typeWriter() {
+            if (i < apologyText.length) {
+                textElement.innerHTML += apologyText.charAt(i);
+                i++;
+                setTimeout(typeWriter, speed);
+            } else {
+                textElement.classList.remove("typewriter");
+                nextBtn.classList.remove("opacity-0");
+            }
+        }
+
+        // Start typing on load
+        window.onload = function() {
+            typeWriter();
+            initParticles('rain');
+        };
+
+        // --- Slide Navigation ---
+        function nextSlide() {
+            const s1 = document.getElementById('slide1');
+            const s2 = document.getElementById('slide2');
+            
+            // Fade out Slide 1
+            s1.style.opacity = '0';
+            setTimeout(() => {
+                s1.style.display = 'none';
+                s1.classList.remove('visible-slide');
+                
+                // Change Theme
+                document.body.style.backgroundColor = '#4a0418'; // Deep red background
+                
+                // Show Slide 2
+                s2.style.display = 'flex';
+                // Small delay to allow display:flex to apply before opacity transition
+                setTimeout(() => {
+                    s2.classList.remove('hidden-slide');
+                    s2.style.opacity = '1';
+                    initParticles('hearts'); // Switch particle system
+                }, 50);
+            }, 500);
+        }
+
+        // --- The "Running" No Button (Mobile Optimized) ---
+        const noBtn = document.getElementById('noBtn');
+        let moveCount = 0;
+        const phrases = ["Are you sure?", "Really sure?", "Please?", "Don't break my heart!", "Okay, click Yes now!"];
+
+        function moveButton(e) {
+            // Prevent default touch actions (like scrolling or clicking)
+            if(e) e.preventDefault();
+            
+            // Calculate safe area (keep it within screen but away from edges)
+            const padding = 20;
+            const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+            const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+            
+            const x = Math.max(padding, Math.random() * maxX);
+            const y = Math.max(padding, Math.random() * maxY);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+            noBtn.style.zIndex = '100'; // Ensure it stays on top when moving
+            
+            if (moveCount < phrases.length) {
+                noBtn.innerText = phrases[moveCount];
+                moveCount++;
+            }
+        }
+
+        // Add both touch and mouse events for broad compatibility
+        noBtn.addEventListener('touchstart', moveButton, { passive: false });
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('click', moveButton);
+
+        // --- Success State ---
+        function acceptApology() {
+            const s2 = document.getElementById('slide2');
+            const s3 = document.getElementById('slide3');
+
+            // Trigger confetti/explosion
+            createExplosion();
+
+            s2.style.opacity = '0';
+            setTimeout(() => {
+                s2.style.display = 'none';
+                s3.style.display = 'flex';
+                setTimeout(() => {
+                    s3.classList.remove('hidden-slide');
+                    s3.style.opacity = '1';
+                }, 50);
+            }, 500);
+        }
+
+        // --- Canvas & Particles (Mobile Performance Optimized) ---
+        const canvas = document.getElementById('canvas-container');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+        let mode = 'rain'; 
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                if (mode === 'rain') {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * -canvas.height;
+                    this.speed = Math.random() * 5 + 2;
+                    this.size = Math.random() * 2 + 1;
+                    this.color = 'rgba(174, 194, 224, 0.3)'; // Slightly more transparent for mobile overlay
+                } else {
+                    this.x = Math.random() * canvas.width;
+                    this.y = canvas.height + Math.random() * 100;
+                    this.speed = Math.random() * 3 + 1;
+                    this.size = Math.random() * 20 + 10;
+                    // Mobile: Use simpler colors for better performance if needed, but RGBA is fine
+                    this.color = `rgba(255, ${Math.random() * 100 + 50}, ${Math.random() * 100 + 50}, ${Math.random() * 0.5 + 0.2})`;
+                }
+            }
+
+            update() {
+                if (mode === 'rain') {
+                    this.y += this.speed;
+                    if (this.y > canvas.height) this.reset();
+                } else {
+                    this.y -= this.speed;
+                    this.x += Math.sin(this.y / 50) * 0.5; // Gentle wiggle
+                    if (this.y < -50) this.reset();
+                }
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                if (mode === 'rain') {
+                    ctx.beginPath();
+                    ctx.rect(this.x, this.y, 1, this.size * 5); 
+                    ctx.fill();
+                } else {
+                    ctx.font = `${this.size}px Arial`;
+                    ctx.fillText('❤️', this.x, this.y);
+                }
+            }
+        }
+
+        function initParticles(newMode) {
+            mode = newMode;
+            particles = [];
+            // Reduced count for mobile performance
+            const particleCount = mode === 'rain' ? 60 : 35;
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+            if (!animationId) animate();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function createExplosion() {
+            mode = 'celebration';
+            // Burst of hearts
+            for(let i=0; i<60; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+    </script>
+</body>
+</html>
